@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Koneksiyon — Digital Responsibility Campaign</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #0C0C0A;
+  --bg2: #111110;
+  --bg3: #181816;
+  --cream: #F2EDE4;
+  --warm: #D4622A;
+  --gold: #B8952A;
+  --teal: #2E7B6E;
+  --muted: #6B6760;
+  --line: rgba(242,237,228,0.10);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-ui: 'Syne', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--warm); pointer-events: none; z-index: 9999;
+  transition: transform 0.15s ease, opacity 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(212,98,42,0.5); pointer-events: none; z-index: 9998;
+  transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.2s;
+  transform: translate(-50%, -50%);
+}
+body:hover .cursor { opacity: 1; }
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 24px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(var(--bg), transparent);
+  transition: background 0.3s;
+}
+nav.scrolled { background: rgba(12,12,10,0.92); backdrop-filter: blur(16px); padding: 18px 60px; }
+.nav-logo {
+  font-family: var(--font-display); font-size: 26px; font-weight: 600;
+  letter-spacing: 0.5px; color: var(--cream); text-decoration: none;
+}
+.nav-logo span { color: var(--warm); }
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted); text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-cta {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--warm); text-decoration: none;
+  border: 1px solid var(--warm); padding: 10px 20px; border-radius: 2px;
+  transition: all 0.2s;
+}
+.nav-cta:hover { background: var(--warm); color: #fff; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 60px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(46,123,110,0.12) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 40% at 85% 70%, rgba(212,98,42,0.10) 0%, transparent 50%),
+              var(--bg);
+}
+/* Animated grid */
+.hero-grid {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 100%);
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100%{opacity:0.6} 50%{opacity:1}
+}
+.hero-eyebrow {
+  position: relative; z-index: 2;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 14px;
+  animation: fadeUp 1s ease 0.2s both;
+}
+.hero-eyebrow::before {
+  content: ''; width: 40px; height: 1px; background: var(--teal);
+}
+.hero-headline {
+  position: relative; z-index: 2;
+  font-family: var(--font-display); font-size: clamp(72px, 10vw, 140px);
+  font-weight: 300; line-height: 0.92; letter-spacing: -2px;
+  animation: fadeUp 1s ease 0.35s both;
+}
+.hero-headline em {
+  font-style: italic; color: var(--warm); display: block;
+}
+.hero-bottom {
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line);
+  animation: fadeUp 1s ease 0.5s both;
+}
+.hero-tagline {
+  font-family: var(--font-display); font-size: 20px; font-weight: 300;
+  font-style: italic; color: rgba(242,237,228,0.6); max-width: 420px; line-height: 1.6;
+}
+.hero-tagline strong { color: var(--cream); font-weight: 600; font-style: normal; }
+.hero-scroll {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted); display: flex;
+  flex-direction: column; align-items: center; gap: 10px;
+}
+.scroll-line {
+  width: 1px; height: 60px; background: linear-gradient(var(--warm), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+/* Floating chars */
+.float-char {
+  position: absolute; font-family: var(--font-mono); font-size: 13px;
+  color: rgba(212,98,42,0.18); z-index: 1; pointer-events: none;
+  animation: floatChar 12s ease-in-out infinite;
+}
+@keyframes floatChar {
+  0%,100%{transform:translateY(0) rotate(0deg); opacity:0.18}
+  50%{transform:translateY(-30px) rotate(5deg); opacity:0.35}
+}
+
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── ABOUT ── */
+#about {
+  padding: 140px 60px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 120px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.about-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--warm); margin-bottom: 20px;
+}
+.about-heading {
+  font-family: var(--font-display); font-size: clamp(40px, 4vw, 60px);
+  font-weight: 400; line-height: 1.15; letter-spacing: -0.5px;
+}
+.about-heading em { color: var(--teal); font-style: italic; }
+.about-body {
+  font-size: 16px; line-height: 1.85; color: rgba(242,237,228,0.65);
+  margin-top: 28px;
+}
+.about-body strong { color: var(--cream); font-weight: 600; }
+.about-right { display: flex; flex-direction: column; gap: 32px; }
+.about-stat {
+  padding: 28px 32px;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: var(--bg2);
+  transition: border-color 0.3s, transform 0.3s;
+  position: relative; overflow: hidden;
+}
+.about-stat::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--warm);
+  transition: width 0.3s;
+}
+.about-stat:nth-child(2)::before { background: var(--teal); }
+.about-stat:nth-child(3)::before { background: var(--gold); }
+.about-stat:hover { border-color: rgba(212,98,42,0.3); transform: translateX(6px); }
+.stat-num {
+  font-family: var(--font-display); font-size: 52px; font-weight: 300;
+  color: var(--warm); line-height: 1;
+}
+.about-stat:nth-child(2) .stat-num { color: var(--teal); }
+.about-stat:nth-child(3) .stat-num { color: var(--gold); }
+.stat-desc { font-size: 14px; color: rgba(242,237,228,0.55); margin-top: 6px; line-height: 1.6; }
+
+/* ── CAMPAIGN MESSAGE ── */
+#message {
+  padding: 140px 60px;
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.message-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 28px;
+}
+.message-quote {
+  font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px);
+  font-weight: 300; line-height: 1.2; letter-spacing: -1px;
+  max-width: 900px; margin: 0 auto;
+}
+.message-quote .w1 { color: var(--cream); }
+.message-quote .w2 { color: var(--teal); font-style: italic; }
+.message-quote .w3 { color: var(--warm); }
+.message-dots { display: flex; justify-content: center; gap: 8px; margin: 40px 0; }
+.message-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.message-dots span:nth-child(2) { background: var(--warm); }
+.tagline-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  max-width: 900px; margin: 60px auto 0; border: 1px solid var(--line);
+  border-radius: 4px; overflow: hidden;
+}
+.tagline-card {
+  padding: 48px 36px; background: var(--bg3);
+  transition: background 0.3s;
+}
+.tagline-card:hover { background: rgba(255,255,255,0.02); }
+.tagline-card + .tagline-card { border-left: 1px solid var(--line); }
+.tc-word {
+  font-family: var(--font-display); font-size: 32px; font-weight: 600;
+  margin-bottom: 8px;
+}
+.tc-word.c1 { color: var(--cream); }
+.tc-word.c2 { color: var(--teal); }
+.tc-word.c3 { color: var(--warm); }
+.tc-en { font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+.tc-desc { font-size: 14px; color: rgba(242,237,228,0.55); line-height: 1.7; }
+
+/* ── SECTION SHARED ── */
+.section-header { margin-bottom: 72px; }
+.section-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--warm); margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--font-display); font-size: clamp(36px, 4vw, 56px);
+  font-weight: 300; letter-spacing: -1px; line-height: 1.1;
+}
+
+/* ── INFOGRAPHICS ── */
+#infographics {
+  padding: 140px 60px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--line);
+}
+.info-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  margin-top: 64px;
+}
+.info-card {
+  border: 1px solid var(--line); border-radius: 4px;
+  overflow: hidden; background: var(--bg2);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.info-card:hover { transform: translateY(-8px); border-color: rgba(212,98,42,0.3); }
+.info-card-top {
+  padding: 48px 36px 36px;
+  position: relative; overflow: hidden; min-height: 220px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.info-card:nth-child(1) .info-card-top { background: linear-gradient(160deg, #0F1F3D, #1A1A2E); }
+.info-card:nth-child(2) .info-card-top { background: linear-gradient(160deg, #0D2B25, #1B3A30); }
+.info-card:nth-child(3) .info-card-top { background: linear-gradient(160deg, #2B1A0D, #1A1A2E); }
+.info-big-num {
+  font-family: var(--font-display); font-size: 88px; font-weight: 300;
+  line-height: 1; color: var(--cream); position: relative; z-index: 2;
+}
+.info-card:nth-child(1) .info-big-num { color: #4A90E2; }
+.info-card:nth-child(2) .info-big-num { color: #2E9E8A; }
+.info-card:nth-child(3) .info-big-num { color: var(--warm); }
+.info-card-glow {
+  position: absolute; width: 200px; height: 200px; border-radius: 50%;
+  filter: blur(60px); opacity: 0.2; z-index: 1;
+  bottom: -60px; right: -60px;
+}
+.info-card:nth-child(1) .info-card-glow { background: #4A90E2; }
+.info-card:nth-child(2) .info-card-glow { background: #2E9E8A; }
+.info-card:nth-child(3) .info-card-glow { background: var(--warm); }
+.info-card-body { padding: 28px 36px 36px; }
+.info-tag {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+}
+.info-card-title {
+  font-family: var(--font-display); font-size: 22px; font-weight: 600;
+  color: var(--cream); margin-bottom: 12px; line-height: 1.3;
+}
+.info-card-desc { font-size: 13px; color: rgba(242,237,228,0.5); line-height: 1.7; }
+.info-source {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px;
+  color: var(--muted); margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── ISSUE SECTION ── */
+#issue {
+  padding: 140px 60px;
+  display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+  border-bottom: 1px solid var(--line);
+}
+.issue-sidebar {
+  position: sticky; top: 120px; height: fit-content;
+}
+.issue-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--warm); margin-bottom: 24px;
+}
+.issue-big {
+  font-family: var(--font-display); font-size: 48px; font-weight: 300;
+  line-height: 1.15; letter-spacing: -1px;
+}
+.issue-big em { color: var(--warm); font-style: italic; }
+.issue-content { display: flex; flex-direction: column; gap: 48px; }
+.issue-item { padding-bottom: 48px; border-bottom: 1px solid var(--line); }
+.issue-item:last-child { border-bottom: none; }
+.issue-item-num {
+  font-family: var(--font-mono); font-size: 11px; color: var(--warm);
+  letter-spacing: 2px; margin-bottom: 12px;
+}
+.issue-item-title {
+  font-family: var(--font-display); font-size: 28px; font-weight: 400;
+  color: var(--cream); margin-bottom: 14px; line-height: 1.2;
+}
+.issue-item-text { font-size: 15px; color: rgba(242,237,228,0.6); line-height: 1.85; }
+.issue-item-text strong { color: var(--cream); }
+.issue-highlight {
+  margin-top: 20px; padding: 20px 24px;
+  background: var(--bg2); border-left: 3px solid var(--warm);
+  border-radius: 0 4px 4px 0;
+  font-family: var(--font-display); font-size: 18px; font-style: italic;
+  color: rgba(242,237,228,0.75); line-height: 1.5;
+}
+
+/* ── FB LINK SECTION ── */
+#social {
+  padding: 140px 60px;
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.social-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+}
+.social-title {
+  font-family: var(--font-display); font-size: clamp(36px, 5vw, 64px);
+  font-weight: 300; letter-spacing: -1px; margin-bottom: 24px;
+}
+.social-title em { color: var(--warm); font-style: italic; }
+.social-sub { font-size: 16px; color: rgba(242,237,228,0.5); max-width: 480px; margin: 0 auto 48px; line-height: 1.7; }
+.fb-btn {
+  display: inline-flex; align-items: center; gap: 14px;
+  background: #1877F2; color: #fff; text-decoration: none;
+  padding: 18px 40px; border-radius: 4px; font-weight: 700;
+  font-family: var(--font-ui); font-size: 15px; letter-spacing: 0.5px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 8px 32px rgba(24,119,242,0.25);
+}
+.fb-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(24,119,242,0.4); }
+.fb-icon { font-size: 20px; }
+.social-handles {
+  display: flex; justify-content: center; gap: 40px; margin-top: 48px;
+  padding-top: 48px; border-top: 1px solid var(--line);
+}
+.handle {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.handle-platform {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted);
+}
+.handle-name { font-family: var(--font-display); font-size: 20px; color: var(--cream); }
+
+/* ── FOOTER ── */
+footer {
+  padding: 48px 60px;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: var(--font-display); font-size: 22px; font-weight: 600;
+  color: var(--cream);
+}
+.footer-logo span { color: var(--warm); }
+.footer-note {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted); text-align: center;
+}
+.footer-tagline {
+  font-family: var(--font-display); font-size: 14px; font-style: italic;
+  color: var(--muted);
+}
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+
+/* ── DIVIDER LINE ── */
+.h-line {
+  width: 100%; height: 1px; background: var(--line);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width: 900px){
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 0 24px 60px; }
+  #about, #issue { grid-template-columns: 1fr; gap: 60px; padding: 80px 24px; }
+  #message, #content, #infographics, #social { padding: 80px 24px; }
+  footer { padding: 40px 24px; flex-direction: column; gap: 20px; text-align: center; }
+  .content-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; }
+  .tagline-cards { grid-template-columns: 1fr; }
+  .tagline-card + .tagline-card { border-left: none; border-top: 1px solid var(--line); }
+  .issue-sidebar { position: static; }
+  .social-handles { flex-direction: column; align-items: center; gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Konek<span>siyon</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Tungkol</a></li>
+    <li><a href="#message">Mensahe</a></li>
+    <li><a href="#issue">Isyu</a></li>
+  </ul>
+  <a href="#social" class="nav-cta">Makiisa →</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Floating chars -->
+  <span class="float-char" style="left:8%;top:25%;animation-delay:0s">01</span>
+  <span class="float-char" style="left:82%;top:18%;animation-delay:2s">&#x2764;</span>
+  <span class="float-char" style="left:15%;top:55%;animation-delay:4s">//</span>
+  <span class="float-char" style="left:73%;top:65%;animation-delay:1s">&#x2665;</span>
+  <span class="float-char" style="left:50%;top:15%;animation-delay:3s">&#x2022;</span>
+  <span class="float-char" style="left:90%;top:45%;animation-delay:1.5s">&#x2248;</span>
+
+  <div class="hero-eyebrow">Digital Responsibility Campaign · Pilipinas</div>
+  <div class="hero-headline">
+    Konek<em>siyon.</em>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-tagline">
+      <strong>Mag-isip. Maramdaman. Maging Responsable.</strong><br/>
+      Sa likod ng bawat screen — may totoong tao.
+    </div>
+    <div class="hero-scroll">
+      <span>Mag-scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <div class="about-label reveal">Ang Aming Kwento</div>
+    <div class="about-heading reveal reveal-delay-1">
+      Hindi ito tungkol<br/>sa teknolohiya.<br/>Ito ay tungkol<br/>sa <em>pagkatao.</em>
+    </div>
+    <p class="about-body reveal reveal-delay-2">
+      <strong>Koneksiyon</strong> ay isang kilusan ng kabataang Pilipino na naniniwala sa isang bagay: ang internet ay ginawa ng tao, para sa tao — at dapat itong gamitin nang may dignidad, katotohanan, at malasakit.
+      <br/><br/>
+      Sa isang bansa kung saan ang bawat Pilipino ay gumagugol ng average na 6 na oras sa social media araw-araw, ang aming tanong ay simple: <strong>ginagamit ba natin ang internet nang may pagpapahalaga sa bawat isa?</strong>
+    </p>
+  </div>
+  <div class="about-right">
+    <div class="about-stat reveal">
+      <div class="stat-num">78%</div>
+      <div class="stat-desc">ng kabataang Pilipino ang nakaranas ng online harassment — ngunit 60% ay hindi nag-report</div>
+    </div>
+    <div class="about-stat reveal reveal-delay-1">
+      <div class="stat-num">3×</div>
+      <div class="stat-desc">Tatlong beses na mas mabilis kumakalat ang fake news kaysa sa tunay na balita</div>
+    </div>
+    <div class="about-stat reveal reveal-delay-2">
+      <div class="stat-num">#1</div>
+      <div class="stat-desc">Pinaka-aktibong social media users sa buong mundo — 8 taon na sunod-sunod</div>
+    </div>
+  </div>
+</section>
+
+<!-- MESSAGE -->
+<section id="message">
+  <div class="message-label reveal">Ang Aming Mensahe</div>
+  <div class="message-quote reveal reveal-delay-1">
+    "<span class="w1">Mag-isip.</span> <span class="w2">Maramdaman.</span> <span class="w3">Maging Responsable.</span>"
+  </div>
+  <div class="message-dots reveal reveal-delay-2">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="tagline-cards reveal reveal-delay-2">
+    <div class="tagline-card">
+      <div class="tc-word c1">Mag-isip</div>
+      <div class="tc-en">Think First</div>
+      <div class="tc-desc">Huminto bago mag-post. I-verify ang impormasyon. Isaalang-alang ang epekto ng iyong mga salita sa iba.</div>
+    </div>
+    <div class="tagline-card">
+      <div class="tc-word c2">Maramdaman</div>
+      <div class="tc-en">Feel Deeply</div>
+      <div class="tc-desc">Magsanay ng empathy. Tanungin ang sarili: paano nararamdaman ng taong ito ang aking mensahe?</div>
+    </div>
+    <div class="tagline-card">
+      <div class="tc-word c3">Maging Responsable</div>
+      <div class="tc-en">Be Responsible</div>
+      <div class="tc-desc">Ariin ang iyong digital na gawi. Pumili ng katotohanan, kabaitan, at integridad — lagi, kahit online.</div>
+    </div>
+  </div>
+</section>
+
+<!-- INFOGRAPHICS -->
+<section id="infographics">
+  <div class="section-header">
+    <div class="section-label reveal">Infographic Series</div>
+    <div class="section-title reveal reveal-delay-1">Mga numero na<br/>dapat <em style="font-style:italic;color:var(--warm)">malaman mo.</em></div>
+  </div>
+  <div class="info-grid">
+    <div class="info-card reveal">
+      <div class="info-card-top">
+        <div class="info-card-glow"></div>
+        <div class="info-big-num">78%</div>
+      </div>
+      <div class="info-card-body">
+        <div class="info-tag">Infographic 01 · Cyberbullying</div>
+        <div class="info-card-title">Online Harassment sa Kabataang Pilipino</div>
+        <div class="info-card-desc">Pitumpu't walong porsyento ng kabataan ang nakaranas ng online harassment. Ngunit 60% ang nanahimik — dahil natatakot na hindi sila paniniwalaan.</div>
+        <div class="info-source">SOURCE: International Telecommunication Union, 2024</div>
+      </div>
+    </div>
+    <div class="info-card reveal reveal-delay-1">
+      <div class="info-card-top">
+        <div class="info-card-glow"></div>
+        <div class="info-big-num">3×</div>
+      </div>
+      <div class="info-card-body">
+        <div class="info-tag">Infographic 02 · Misinformation</div>
+        <div class="info-card-title">Ang Bilis ng Fake News</div>
+        <div class="info-card-desc">Tatlong beses na mas mabilis kumakalat ang maling impormasyon kaysa sa katotohanan — at mas maraming tao ang naniniwala dito sa loob ng unang 10 minuto.</div>
+        <div class="info-source">SOURCE: Vosoughi, Roy & Aral — Science/MIT, 2018</div>
+      </div>
+    </div>
+    <div class="info-card reveal reveal-delay-2">
+      <div class="info-card-top">
+        <div class="info-card-glow"></div>
+        <div class="info-big-num">6h</div>
+      </div>
+      <div class="info-card-body">
+        <div class="info-tag">Infographic 03 · Screen Time</div>
+        <div class="info-card-title">Pilipinas: World's Most Online Nation</div>
+        <div class="info-card-desc">Anim na oras bawat araw — iyan ang average na oras ng Pilipino sa social media, pinakamataas sa buong mundo sa loob ng 8 magkakasunod na taon.</div>
+        <div class="info-source">SOURCE: DataReportal — Digital 2024: Philippines</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ISSUE -->
+<section id="issue">
+  <div class="issue-sidebar">
+    <div class="issue-label reveal">Ang Isyu</div>
+    <div class="issue-big reveal reveal-delay-1">
+      Bakit<br/>mahalaga<br/>ang <em>digital<br/>empathy?</em>
+    </div>
+  </div>
+  <div class="issue-content">
+    <div class="issue-item reveal">
+      <div class="issue-item-num">/ 01</div>
+      <div class="issue-item-title">Ang Dehumanisasyon sa Online Spaces</div>
+      <div class="issue-item-text">Kapag nag-o-online tayo, nawawala ang maraming palatandaan ng pagkatao — ang mukha, ang tinig, ang luha. Ang distansya ng screen ay nagbibigay ng false sense of consequence-free communication. <strong>Nakalimutan na nating ang pagkatao ng taong kausap natin.</strong></div>
+      <div class="issue-highlight">"Hindi tayo nagiging malupit online dahil tayo ay malupit. Nagiging tayo malupit dahil nakalimutan nating may tao sa kabilang dako."</div>
+    </div>
+    <div class="issue-item reveal">
+      <div class="issue-item-num">/ 02</div>
+      <div class="issue-item-title">Misinformation at ang Kapangyarihan ng Share Button</div>
+      <div class="issue-item-text">Sa isang click, ang isang kwentong hindi totoo ay maaaring maabot ang libu-libong tao. At sa Pilipinas, kung saan <strong>83 milyong Pilipino ang aktibo sa social media</strong>, ang epekto ng isang viral na lie ay hindi lang digital — ito ay pampolitika, panlipunan, at mabilis na makaaapekto sa buhay ng totoong tao.</div>
+    </div>
+    <div class="issue-item reveal">
+      <div class="issue-item-num">/ 03</div>
+      <div class="issue-item-title">Ang Solusyon: Digital Empathy</div>
+      <div class="issue-item-text">Hindi sapat ang mga batas. Hindi sapat ang mga patakaran ng platform. <strong>Ang tunay na pagbabago ay nanggagaling sa loob</strong> — sa pagpili na tratuhin ang bawat online na pakikipag-ugnayan nang may parehong dignidad na ibinibigay natin sa harap-harapan. Ito ang susi ng Koneksiyon.</div>
+      <div class="issue-highlight">"Ang digital responsibility ay hindi teknolohikal na problema. Ito ay isang problema ng puso."</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<section id="social">
+  <div class="social-label reveal">Makiisa Sa Amin</div>
+  <div class="social-title reveal reveal-delay-1">
+    Sumali sa <em>Koneksiyon</em><br/>sa Facebook.
+  </div>
+  <p class="social-sub reveal reveal-delay-2">I-follow ang aming Facebook page para sa mga advocacy videos, podcast episodes, infographics, at higit pa. Sama-sama tayong bumuo ng mas maayos na digital na mundo.</p>
+  <a href="https://www.facebook.com/profile.php?id=61585009202439" class="fb-btn reveal reveal-delay-2" target="_blank">
+    <span class="fb-icon">f</span>
+    Bisitahin ang Koneksiyon sa Facebook
+  </a>
+  <div class="social-handles reveal">
+    <div class="handle">
+      <span class="handle-platform">Facebook</span>
+      <span class="handle-name">@Koneksiyon</span>
+    </div>
+    <div class="handle">
+      <span class="handle-platform">Campaign Tag</span>
+      <span class="handle-name">#Koneksiyon</span>
+    </div>
+    <div class="handle">
+      <span class="handle-platform">Hashtag</span>
+      <span class="handle-name">#MagIsipMuna</span>
+    </div>
+    <div class="handle">
+      <span class="handle-platform">Mission</span>
+      <span class="handle-name">#TotoongTao</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Konek<span>siyon</span></div>
+  <div class="footer-note">Digital Responsibility Campaign · Pilipinas · 2025<br/>Original Work — All Rights Reserved</div>
+  <div class="footer-tagline">"Sa likod ng bawat screen,<br/>may totoong tao."</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button, .content-card, .about-stat, .info-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '60px'; ring.style.height = '60px';
+    ring.style.borderColor = 'rgba(212,98,42,0.8)';
+    cursor.style.transform = 'translate(-50%,-50%) scale(1.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(212,98,42,0.5)';
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+  });
+});
+
+// Nav scroll
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Reveal on scroll
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
